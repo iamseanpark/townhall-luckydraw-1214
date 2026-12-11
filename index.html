@@ -25,6 +25,9 @@ h2{font-size:32px;font-weight:700;line-height:1.2;margin:64px 0 24px}
 .tile{position:relative;background:var(--cloud);height:240px;display:flex;align-items:center;justify-content:center;gap:8px;padding:56px 16px 16px}
 .tile img{flex:1;min-width:0;width:0;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .prize:nth-child(-n+2) .tile{height:360px}
+.tile.multi{display:grid;grid-template-columns:3fr 2fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.tile.multi img{width:100%;min-height:0}
+.tile.multi img:last-child{grid-column:1/-1}
 .rank{position:absolute;top:8px;left:16px;font-family:var(--display);font-size:40px;font-weight:700;line-height:1}
 .prize:first-child .rank{background:var(--ink);color:var(--canvas);padding:8px 16px;top:0;left:0}
 .rank i{font-style:normal;font-size:.55em;padding-left:2px}
@@ -93,7 +96,7 @@ const GRADES = [
   {g:2, img:['sony'], items:['소니 WH-CH730N 노이즈캔슬링 헤드폰']},
   {g:3, img:['mouse'], items:times(2,'로지텍 MX Anywhere 3S 마우스')},
   {g:4, img:['stanley-cream','stanley-orchid'], items:[...times(2,'스탠리 퀜처 텀블러 887ml (크림)'), ...times(2,'스탠리 퀜처 텀블러 887ml (오키드)')]},
-  {g:5, img:['nonfiction','huxley-1','huxley-2','huxley-3','immune'], items:[...times(3,'논픽션 시트러스 핸드크림 미니트리오'),
+  {g:5, img:['nonfiction','huxley-1','immune'], items:[...times(3,'논픽션 시트러스 핸드크림 미니트리오'),
     '헉슬리 핸드크림 3개 세트 (모로칸 가드너)','헉슬리 핸드크림 3개 세트 (선셋 포그)','헉슬리 핸드크림 3개 세트 (블루 메디나)',
     ...times(5,'종근당 이뮨 듀오 밀크씨슬 (7회분)')]}
 ];
@@ -123,7 +126,7 @@ function summary(g) {
 
 function renderPrizes() {
   $('prizes').replaceChildren(...GRADES.map(({g, items, img}) =>
-    el('article', {className:'prize'}, el('div', {className:'tile'}, el('span', {className:'rank'}, String(g), el('i', {textContent:'등'})),
+    el('article', {className:'prize'}, el('div', {className:'tile' + (g === 5 ? ' multi' : '')}, el('span', {className:'rank'}, String(g), el('i', {textContent:'등'})),
       ...img.map(n => el('img', {src:`img/${n}.jpg`, alt:''}))), el('small', {textContent:`${items.length}명`}),
       el('ul', {}, ...summary(g).map(([n, c]) => el('li', {textContent: c > 1 ? `${n} × ${c}` : n}))))));
 }
