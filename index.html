@@ -22,10 +22,12 @@ h2{font-size:32px;font-weight:700;line-height:1.2;margin:64px 0 24px}
 .prizes{display:grid;grid-template-columns:repeat(6,1fr);gap:32px 8px}
 .prize{grid-column:span 2}
 .prize:nth-child(-n+2){grid-column:span 3}
-.tile{background:var(--cloud);height:200px;display:flex;align-items:flex-end;padding:16px 24px;font-family:var(--display);font-size:128px;font-weight:700;line-height:.9}
-.prize:nth-child(-n+2) .tile{height:300px;font-size:200px}
-.prize:first-child .tile{background:var(--ink);color:var(--canvas)}
-.tile i{font-style:normal;font-size:.3em;padding:0 0 .12em 8px}
+.tile{position:relative;background:var(--cloud);height:240px;display:flex;align-items:center;justify-content:center;gap:8px;padding:56px 16px 16px}
+.tile img{flex:1;min-width:0;width:0;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.prize:nth-child(-n+2) .tile{height:360px}
+.rank{position:absolute;top:8px;left:16px;font-family:var(--display);font-size:40px;font-weight:700;line-height:1}
+.prize:first-child .rank{background:var(--ink);color:var(--canvas);padding:8px 16px;top:0;left:0}
+.rank i{font-style:normal;font-size:.55em;padding-left:2px}
 .prize small{display:block;color:var(--mute);font-size:14px;margin-top:12px}
 .prize li{list-style:none;font-size:16px;margin-top:4px}
 textarea{width:100%;min-height:120px;background:var(--cloud);color:var(--ink);border:2px solid transparent;border-radius:24px;padding:16px 24px;font:inherit}
@@ -87,11 +89,11 @@ const ROULETTE = 'https://lazygyu.github.io/roulette/';
 const times = (n, name) => Array(n).fill(name);
 // items: 도착 순서대로 배정되는 선물
 const GRADES = [
-  {g:1, items:['Apple Watch SE3 40mm GPS (스타라이트)']},
-  {g:2, items:['소니 WH-CH730N 노이즈캔슬링 헤드폰']},
-  {g:3, items:times(2,'로지텍 MX Anywhere 3S 마우스')},
-  {g:4, items:[...times(2,'스탠리 퀜처 텀블러 887ml (크림)'), ...times(2,'스탠리 퀜처 텀블러 887ml (오키드)')]},
-  {g:5, items:[...times(3,'논픽션 시트러스 핸드크림 미니트리오'),
+  {g:1, img:['watch'], items:['Apple Watch SE3 40mm GPS (스타라이트)']},
+  {g:2, img:['sony'], items:['소니 WH-CH730N 노이즈캔슬링 헤드폰']},
+  {g:3, img:['mouse'], items:times(2,'로지텍 MX Anywhere 3S 마우스')},
+  {g:4, img:['stanley-cream','stanley-orchid'], items:[...times(2,'스탠리 퀜처 텀블러 887ml (크림)'), ...times(2,'스탠리 퀜처 텀블러 887ml (오키드)')]},
+  {g:5, img:['nonfiction','huxley-1','huxley-2','huxley-3','immune'], items:[...times(3,'논픽션 시트러스 핸드크림 미니트리오'),
     '헉슬리 핸드크림 3개 세트 (모로칸 가드너)','헉슬리 핸드크림 3개 세트 (선셋 포그)','헉슬리 핸드크림 3개 세트 (블루 메디나)',
     ...times(5,'종근당 이뮨 듀오 밀크씨슬 (7회분)')]}
 ];
@@ -120,8 +122,9 @@ function summary(g) {
 }
 
 function renderPrizes() {
-  $('prizes').replaceChildren(...GRADES.map(({g, items}) =>
-    el('article', {className:'prize'}, el('div', {className:'tile'}, String(g), el('i', {textContent:'등'})), el('small', {textContent:`${items.length}명`}),
+  $('prizes').replaceChildren(...GRADES.map(({g, items, img}) =>
+    el('article', {className:'prize'}, el('div', {className:'tile'}, el('span', {className:'rank'}, String(g), el('i', {textContent:'등'})),
+      ...img.map(n => el('img', {src:`img/${n}.jpg`, alt:''}))), el('small', {textContent:`${items.length}명`}),
       el('ul', {}, ...summary(g).map(([n, c]) => el('li', {textContent: c > 1 ? `${n} × ${c}` : n}))))));
 }
 
